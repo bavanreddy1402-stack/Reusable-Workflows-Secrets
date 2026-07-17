@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  test:
+    uses: ./.github/workflows/reusable-test.yaml
+    with:
+      python-version: "3.14"
+      environment: "production"
+    secrets:
+      REGISTRY_PASSWORD: ${{ secrets.REGISTRY_PASSWORD }}
+  
+  deploy:
+    runs-on: ubuntu-latest
+    needs: test
+    if: github.ref == 'ref/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Use putputs from the reusable workflow
+        run: |
+          echo "Test status: ${{ needs.test.outputs.tests_status }}"
+          echo "Deploying build version: ${{ needs.test.outputs.build_version }}"
